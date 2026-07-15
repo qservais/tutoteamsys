@@ -1,0 +1,34 @@
+/* Design tokens — source de vérité, voir DESIGN.md */
+:root {
+  --navy-950: #10172a;
+  --navy-900: #151e34;
+  --navy-muted: #8a93ac; /* contraste >= 4.5:1 sur --navy-950, voir tests/e2e/accessibility.spec.ts */
+  --surface: #ffffff;
+  --canvas: #f6f7fb;
+  --text-strong: #172033;
+  --text: #344054;
+  --text-muted: #667085;
+  --border: #e5e7ef;
+
+  --purple-700: #6d28d9;
+  --purple-600: #7c3aed;
+  --purple-500: #8b5cf6;
+  --purple-100: #ede9fe;
+  --purple-50: #f6f3ff;
+
+  --success: #15803d;
+  --success-bg: #ecfdf3;
+  --warning: #b45309;
+  --warning-bg: #fff7e6;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --info: #2563eb;
+  --info-bg: #eff6ff;
+
+  --hero-gradient:
+    radial-gradient(circle at 82% 20%, rgba(196, 181, 253, 0.55), transparent 34%),
+    linear-gradient(120deg, #6d28d9 0%, #7c3aed 48%, #9f67f8 100%);
+
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+}
