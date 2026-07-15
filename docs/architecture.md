@@ -33,6 +33,22 @@ Le schéma SQL complet (tables de `docs/product-spec.md` §12.1, RLS par rôle) 
 
 `src/lib/ai/provider.ts` définit une interface `AiProvider` (question → réponse streaming + citations). L'implémentation par défaut est `mockAiProvider`, qui répond uniquement à partir des tutoriels publiés indexés localement et refuse explicitement si aucune source suffisante n'est trouvée. Aucun appel réseau vers un fournisseur IA n'est effectué tant qu'aucune clé n'est configurée (`docs/ai-safety.md`).
 
+## Outillage Claude Code (skills et plugins)
+
+Installés au niveau du projet (voir `.claude/`) :
+
+- **superpowers** (`claude-plugins-official`) et **ui-ux-pro-max** (`ui-ux-pro-max-skill`) — installés au bootstrap, voir `bootstrap-claude-skills.sh` fourni par le client.
+- **VibeSec-Skill** (`.claude/skills/vibesec-skill/`, source : github.com/BehiSecc/VibeSec-Skill) — checklist de sécurisation (XSS, CSRF, SSRF, SQLi, XXE, upload, JWT, mass assignment). Contenu audité avant installation (pas d'instruction cachée détectée) ; utilisé pour la revue de sécurité de cette itération (aucune vulnérabilité de ce type trouvée : pas de `dangerouslySetInnerHTML`/`eval`, seul `fetch` du code est un appel same-origin vers `/api/assistant`, entrée validée par Zod côté serveur).
+
+Volontairement **non installés**, avec justification :
+
+- **Impeccable** (`pbakaus/impeccable`) — le registre `npx impeccable install` a répondu HTTP 403 via le proxy réseau de cet environnement ; à retenter dans un environnement avec accès sortant complet.
+- **gstack** (`garrytan/gstack`) — écarté après revue : son script d'installation demande `sudo` non interactif (paquets système) et réécrit `~/.claude/settings.json` **global** (hors du dépôt) pour enregistrer des hooks, en plus d'embarquer un navigateur "anti-bot stealth" hors sujet pour ce projet. Empreinte jugée disproportionnée pour les besoins de Tutoteamsys.
+- **GSD Core** (`open-gsd/gsd-core`) — installé puis **désinstallé** après audit : son installateur ajoute silencieusement une douzaine de hooks (`PreToolUse`/`PostToolUse`/`SessionStart`...) dans `.claude/settings.local.json`, interceptant chaque appel d'outil. Recoupe le rôle déjà tenu par Superpowers pour ce projet (workflow plan/TDD/exécution/revue) ; faire tourner les deux en parallèle risquait des instructions de méta-workflow contradictoires.
+- **firecrawl-cli** (`firecrawl/firecrawl`) — son installeur `setup skills` a été bloqué par le classificateur automatique de l'environnement (modification de la configuration de Claude Code aux effets non revus). Pertinent pour la Phase 5 du produit (§13.5 de `docs/product-spec.md` : surveillance périodique des URL sources officielles, résumé de changement) une fois une clé `FIRECRAWL_API_KEY` disponible — à réévaluer à ce moment-là plutôt qu'installé sans usage immédiat.
+- **humanizr/humanizer** — bibliothèque .NET (formatage de chaînes/dates/nombres), sans rapport avec la stack Next.js/TypeScript de ce projet.
+- **claude-seo.md** — site non vérifiable (403 lors de la tentative de consultation, pas un dépôt GitHub) ; non installé par prudence.
+
 ## Rendu et performance
 
 - Server Components par défaut ; `"use client"` limité aux interactions (bascule de mode, checklist, copie de code, recherche debouncée, drawer mobile).
